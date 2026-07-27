@@ -146,7 +146,7 @@ def crawl_fangraphs():
 
 def crawl_driveline():
     """Driveline Baseball 크롤링"""
-    url = "https://www.drivelinebaseball.com/blog/"
+    url = "https://drivelinebaseball.com/blogs/blog"
     articles = []
 
     try:
@@ -156,21 +156,24 @@ def crawl_driveline():
             return articles
 
         soup = BeautifulSoup(resp.text, "html.parser")
-        posts = soup.select(".slider-post__header")
+        posts = soup.select("article.article")
 
         for post in posts:
-            title_elem = post.select_one(".slider-post__title a")
-            time_elem = post.select_one("time.entry-date")
+            title_elem = post.select_one("h2 a")
+            time_elem = post.select_one("time")
 
-            if not title_elem or not time_elem:
+            if not title_elem:
                 continue
 
             title = title_elem.get_text(strip=True)
             link = title_elem.get("href", "")
-            dt_str = time_elem.get("datetime", "")
-            date_display = time_elem.get_text(strip=True)
+            if link and not link.startswith("http"):
+                link = "https://drivelinebaseball.com" + link
 
-            if not title or not parse_iso_recent(dt_str):
+            # 날짜 처리: time 태그의 텍스트 사용 (예: "July 23, 2026")
+            date_display = time_elem.get_text(strip=True) if time_elem else ""
+
+            if not title or not is_recent_date(date_display):
                 continue
 
             articles.append({"source": "Driveline", "title": title, "link": link, "date": date_display})
