@@ -149,8 +149,16 @@ def crawl_driveline():
     url = "https://drivelinebaseball.com/blogs/blog"
     articles = []
 
+    # Driveline(Shopify)은 Accept-Encoding에 br 포함 시 brotli 응답을 보내는데
+    # requests가 디코딩 못하므로 별도 헤더 사용
+    dl_headers = {
+        "User-Agent": HEADERS["User-Agent"],
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "en-US,en;q=0.9",
+    }
+
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=15)
+        resp = requests.get(url, headers=dl_headers, timeout=15)
         if resp.status_code != 200:
             print(f"[DL] 요청 실패: {resp.status_code}")
             return articles
