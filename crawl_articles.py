@@ -35,7 +35,7 @@ def save_sent(sent_set):
         json.dump(sorted(sent_set), f, ensure_ascii=False, indent=2)
 
 
-def is_recent_date(date_text, days=10):
+def is_recent_date(date_text, days=2):
     """날짜 텍스트가 최근 N일 이내인지 확인"""
     today = datetime.now()
     cutoff = today - timedelta(days=days)
@@ -50,7 +50,7 @@ def is_recent_date(date_text, days=10):
     return False
 
 
-def parse_iso_recent(dt_str, days=10):
+def parse_iso_recent(dt_str, days=2):
     """ISO datetime 문자열이 최근 N일 이내인지 확인"""
     today = datetime.now()
     cutoff = today - timedelta(days=days)
@@ -114,7 +114,7 @@ def crawl_fangraphs():
         items = soup.find_all("item")
 
         today = datetime.now()
-        cutoff = today - timedelta(days=10)
+        cutoff = today - timedelta(days=2)
 
         for item in items:
             title_elem = item.find("title")
@@ -181,8 +181,8 @@ def crawl_driveline():
             # 날짜 처리: time 태그의 텍스트 사용 (예: "July 23, 2026")
             date_display = time_elem.get_text(strip=True) if time_elem else ""
 
-            # Driveline은 발행 빈도가 낮으므로 10일 범위로 수집
-            if not title or not is_recent_date(date_display, days=10):
+            # Driveline은 발행 빈도가 낮으므로 7일 범위로 수집
+            if not title or not is_recent_date(date_display, days=7):
                 continue
 
             articles.append({"source": "Driveline", "title": title, "link": link, "date": date_display})
