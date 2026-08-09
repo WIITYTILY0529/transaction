@@ -145,7 +145,7 @@ def crawl_fangraphs():
 
 
 def crawl_driveline():
-    """Driveline Baseball 크롤링"""
+    """Driveline Baseball 크롤링 (발행 빈도가 낮아 7일 범위로 수집)"""
     url = "https://drivelinebaseball.com/blogs/blog"
     articles = []
 
@@ -173,7 +173,8 @@ def crawl_driveline():
             # 날짜 처리: time 태그의 텍스트 사용 (예: "July 23, 2026")
             date_display = time_elem.get_text(strip=True) if time_elem else ""
 
-            if not title or not is_recent_date(date_display):
+            # Driveline은 발행 빈도가 낮으므로 7일 범위로 수집
+            if not title or not is_recent_date(date_display, days=7):
                 continue
 
             articles.append({"source": "Driveline", "title": title, "link": link, "date": date_display})
