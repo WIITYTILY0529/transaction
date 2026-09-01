@@ -41,5 +41,5 @@ https://cron-job.org 에서 스케줄 등록하여 자동 실행 중.
 ## 참고사항
 
 - `sent_transactions.json` / `sent_articles.json`: 이미 발송한 항목 기록 (중복 방지)
-- Driveline은 발행 빈도가 낮아 7일 범위로 수집 (BP, FG는 2일)
+- Driveline은 현재 목록 페이지의 게시물을 수집하고 발송 기록으로 중복 제거 (BP, FG는 최근 2일)
 - Driveline(Shopify 기반)은 brotli 압축 이슈로 별도 헤더 사용

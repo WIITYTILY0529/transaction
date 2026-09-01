@@ -17,7 +17,8 @@ HEADERS = {
                   "Chrome/125.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
-    "Accept-Encoding": "gzip, deflate, br",
+    # requests 환경에 brotli 디코더가 없을 수 있으므로 br은 요청하지 않는다.
+    "Accept-Encoding": "gzip, deflate",
     "Connection": "keep-alive",
     "Upgrade-Insecure-Requests": "1",
 }
@@ -145,7 +146,7 @@ def crawl_fangraphs():
 
 
 def crawl_driveline():
-    """Driveline Baseball 크롤링 (발행 빈도가 낮아 7일 범위로 수집)"""
+    """Driveline Baseball의 현재 목록 페이지에 노출된 글을 수집"""
     url = "https://drivelinebaseball.com/blogs/blog"
     articles = []
 
@@ -181,8 +182,8 @@ def crawl_driveline():
             # 날짜 처리: time 태그의 텍스트 사용 (예: "July 23, 2026")
             date_display = time_elem.get_text(strip=True) if time_elem else ""
 
-            # Driveline은 발행 빈도가 낮으므로 7일 범위로 수집
-            if not title or not is_recent_date(date_display, days=7):
+            # 발행 간격이 길 수 있으므로 날짜로 제외하지 않고 발송 기록으로 중복 제거
+            if not title:
                 continue
 
             articles.append({"source": "Driveline", "title": title, "link": link, "date": date_display})
